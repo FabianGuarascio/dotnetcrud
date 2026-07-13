@@ -17,6 +17,8 @@ CLAUDE.md
 *.db
 *.db-shm
 *.db-wal
+*.zip
+logsextract/
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
