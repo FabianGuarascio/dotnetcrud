@@ -8,6 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers();
 
+builder.Services.AddHttpClient("NotificationsApi", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["Services:NotificationsApiBaseUrl"]!);
+    client.DefaultRequestHeaders.Add("X-Internal-Key", builder.Configuration["InternalApiKey"]!);
+});
+
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 

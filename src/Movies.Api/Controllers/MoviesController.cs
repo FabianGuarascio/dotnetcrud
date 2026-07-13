@@ -8,11 +8,12 @@ public class MoviesController : ControllerBase
 {
   private readonly ApplicationDbContext _db;
   private readonly IConfiguration _configuration;
-
-  public MoviesController(ApplicationDbContext db, IConfiguration configuration)
+  private readonly IHttpClientFactory _httpClientFactory;
+  public MoviesController(ApplicationDbContext db, IConfiguration configuration, IHttpClientFactory httpClientFactory)
   {
     _db = db;
     _configuration = configuration;
+    _httpClientFactory = httpClientFactory;
   }
 
   [HttpGet]
@@ -42,6 +43,13 @@ public class MoviesController : ControllerBase
 
     _db.Movies.Add(movie);
     await _db.SaveChangesAsync();
+    var notificationsClient = _httpClientFactory.CreateClient("NotificationsApi");
+    await notificationsClient.PostAsJsonAsync("notifications", new
+    {
+      type = "MovieCreated",
+      message = $"Movie \"{movie.Name}\" was created",
+      movieId = movie.Id
+    });
 
     return CreatedAtAction(nameof(GetById), new { id = movie.Id }, movie);
   }
